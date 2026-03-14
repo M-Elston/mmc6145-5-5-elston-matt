@@ -5,8 +5,17 @@ import { getRecipe } from '../../util/recipe'
 import styles from '../../styles/recipe.module.css'
 
 // TODO: destructure id parameter from argument passed to getServerSideProps
-export async function getServerSideProps() {
+export async function getServerSideProps({ params }) {
+  const { id } = params
   const props = {}
+
+  try {
+    const recipeInfo = await getRecipe(id)
+    props.recipeInfo = recipeInfo || null
+  } catch {
+    props.recipeInfo = null
+  }
+
   // TODO: call getRecipe using id parameter and pass return value as recipeInfo prop
   return { props }
 }
@@ -21,6 +30,10 @@ export default function Recipe({recipeInfo}) {
       </Head>
 
       {/* TODO: Render RecipeInfo component with recipeInfo prop, OR RecipeError if no recipe */}
+      {recipeInfo
+        ? <RecipeInfo {...recipeInfo} />
+        : <RecipeError />
+      }
 
       <Link className={styles.return} href="/search">Return to Search</Link>
     </>
